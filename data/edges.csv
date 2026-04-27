@@ -1,0 +1,8 @@
+id,source,target,length
+E1,N1,N2,120
+E2,N2,N3,140
+E3,N2,N4,90
+E4,N3,N3,50
+E5,N1,N9,100
+E6,N1,N2,120
+E7,N4,N2,0
