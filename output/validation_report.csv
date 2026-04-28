@@ -1,0 +1,6 @@
+type,message
+ERROR,Edge E5 has unknown target node: N9
+ERROR,Edge E4 is a self-loop: N3 -> N3
+ERROR,Edge E6 duplicates connection N1 -> N2
+ERROR,Edge E7 has invalid length: 0
+ERROR,Node N5 is isolated

@@ -1,5 +1,5 @@
 import pandas as pd 
-
+import os
 
 def load_data():
     nodes = pd.read_csv('data/nodes.csv')
@@ -78,6 +78,52 @@ def validate_isolated_nodes(nodes, edges):
             )
 
     return errors
+def save_validation_report(errors):
+    os.makedirs("output", exist_ok=True)
+
+    report = pd.DataFrame({
+        "type": ["ERROR"] * len(errors),
+        "message": errors
+    })
+
+    report.to_csv("output/validation_report.csv", index=False)
+def clean_edges(nodes, edges):
+    node_ids = set(nodes["id"])
+    clean_rows = []
+    seen = set()
+
+    for _, edge in edges.iterrows():
+        source = edge["source"]
+        target = edge["target"]
+        length = edge["length"]
+
+        # pomijamy krawędzie z nieistniejącymi węzłami
+        if source not in node_ids or target not in node_ids:
+            continue
+
+        # pomijamy self-loop
+        if source == target:
+            continue
+
+        # pomijamy błędną długość
+        if length <= 0 or length > 10000:
+            continue
+
+        # pomijamy duplikaty
+        pair = (source, target)
+        if pair in seen:
+            continue
+
+        seen.add(pair)
+        clean_rows.append(edge)
+
+    return pd.DataFrame(clean_rows)
+def clean_nodes(nodes, clean_edges_df):
+    used_node_ids = set(clean_edges_df["source"]) | set(clean_edges_df["target"])
+
+    clean_nodes_df = nodes[nodes["id"].isin(used_node_ids)]
+
+    return clean_nodes_df
 def main():
     nodes, edges = load_data()
     errors = []
@@ -87,6 +133,11 @@ def main():
     errors.extend(validate_duplicate_edges(edges))
     errors.extend(validate_edge_lengths(edges))
     errors.extend(validate_isolated_nodes(nodes, edges))
+    save_validation_report(errors)
+    clean_edges_df = clean_edges(nodes, edges)
+    clean_edges_df.to_csv("output/clean_edges.csv", index=False)
+    clean_nodes_df = clean_nodes(nodes, clean_edges_df)
+    clean_nodes_df.to_csv("output/clean_nodes.csv", index=False)
     print("\nVALIDATION ERRORS:")
     for error in errors:
         print("-", error)
